@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Builder</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#e4e7ec;font-family:Calibri,Arial,"Noto Sans",sans-serif;color:#111}
+.tb{position:sticky;top:0;z-index:10;background:#1f2d3d;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font:13px system-ui,"Noto Sans Bengali",sans-serif}
+.g{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.tb button,dialog button{background:#fff;color:#1f2d3d;border:1px solid #9aa7b8;border-radius:6px;padding:6px 10px;font:600 13px system-ui,"Noto Sans Bengali",sans-serif;cursor:pointer}
+.tb button:hover,dialog button:hover{background:#d8e3f2}
+.tb button:focus-visible,dialog button:focus-visible{outline:3px solid #7fb2ff}
+.tb .lv.on{background:#ffd54a;border-color:#ffd54a}
+#chip.good{background:#2e9e5b;color:#fff}#chip.mid{background:#e0a100;color:#fff}#chip.low{background:#c0392b;color:#fff}
+.tb .hint{opacity:.75;font-size:12px}
+.page{width:210mm;min-height:296mm;margin:16px auto;background:#fff;padding:13mm 15mm;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.pgc{display:flex;flex-direction:column;justify-content:flex-start;min-height:270mm;line-height:1.38}
+#c1{font-size:var(--f1,10.5pt);--g:var(--g1,.7em)}#c2{font-size:var(--f2,12pt);--g:var(--g2,.9em)}
+.sec{margin-top:var(--g,.7em)}
+[contenteditable]:hover{outline:1px dashed #8aa4c8;outline-offset:1px}
+[contenteditable]:focus{outline:2px solid #4a86d8;outline-offset:1px;background:#f4f8ff}
+.cur{background:#fff6c9}
+.chip{border-radius:99px!important;padding:4px 10px!important;margin:3px 3px 0 0;font-size:12.5px!important}.chip.sug{background:#eef3fa!important}.chip:disabled{opacity:.4;cursor:default}
+#skIn{flex:1;padding:7px;font:14px system-ui,"Noto Sans Bengali",sans-serif}
+#cv{--ac:#17375e;--tint:color-mix(in srgb,var(--ac) 12%,#fff)}
+.top{order:-1;display:flex;justify-content:space-between;gap:6mm;align-items:flex-start;padding-bottom:3mm;border-bottom:1px solid #d3d8de;position:relative}
+.top::after{content:"";position:absolute;left:0;bottom:-1px;width:28mm;height:3px;background:var(--ac)}
+.id{flex:1}
+.id h1{margin:0;font-size:2.3em;line-height:1.1;color:var(--ac)}
+.hl{font-size:1.1em;font-weight:600;margin:1mm 0 2mm}
+.ci{line-height:1.45}
+.photo{width:28mm;height:36mm;border:1px solid #bbb;cursor:pointer;overflow:hidden;flex:none;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+h2{margin:0 0 .5em;font-size:1.2em;line-height:1.25;color:var(--ac);font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#cv[data-st=rule] h2,#cv[data-st=mid] h2,#cv[data-st=dia] h2{display:flex;align-items:center;gap:.7em}
+#cv[data-st=rule] h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 6%,#fff))}
+#cv[data-st=mid] h2{justify-content:center;letter-spacing:.14em;font-variant:small-caps}
+#cv[data-st=mid] h2::before,#cv[data-st=mid] h2::after{content:"";flex:1;height:1px;background:var(--ac)}
+#cv[data-st=dia] h2::before{content:"";flex:none;width:.5em;height:.5em;background:var(--ac);transform:rotate(45deg)}
+#cv[data-st=dia] h2::after{content:"";flex:1;height:1px;background:#c9cfd6}
+#cv[data-st=dash] h2{position:relative;border-bottom:1px solid #d3d8de;padding-bottom:.3em}
+#cv[data-st=dash] h2::after{content:"";position:absolute;left:0;bottom:-1px;width:2.6em;height:3px;background:var(--ac)}
+#cv[data-st=tl] .sec{position:relative;margin-left:.3em;padding-left:1em;border-left:1.5px solid color-mix(in srgb,var(--ac) 35%,#fff)}
+#cv[data-st=tl] .sec::before{content:"";position:absolute;left:calc(-.275em - .75px);top:.55em;width:.55em;height:.55em;border-radius:50%;background:var(--ac);box-shadow:0 0 0 .2em color-mix(in srgb,var(--ac) 22%,#fff)}
+#cv[data-st=serif] h2{letter-spacing:.08em;border-bottom:3px double var(--ac);padding-bottom:.2em}
+#cv[data-st=serif] .id h1,#cv[data-st=serif] h2{font-family:Georgia,"Times New Roman",serif}
+#cv,#cv *,#cv *::before,#cv *::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tb label{display:flex;gap:3px;align-items:center;cursor:pointer}
+.tb select{padding:5px;border-radius:6px;border:1px solid #9aa7b8;font:600 13px system-ui,"Noto Sans Bengali",sans-serif}
+.tb input[type=color]{width:34px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+p{margin:0}.just{text-align:justify}
+ul{margin:0;padding-left:6mm}
+li{margin:calc(var(--g,.7em)*.3) 0}
+.blk h3{margin:.5em 0 .15em;font-size:1.05em;color:var(--ac)}
+.r{display:grid;grid-template-columns:36mm 1fr;gap:0 3mm;line-height:1.5}
+.r span:first-child{font-weight:600}
+.info .r{grid-template-columns:42mm 1fr;margin-top:calc(var(--g,.7em)*.9)}
+.blk .rr{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}.blk .r{grid-template-columns:23mm 1fr}
+#cv[data-lv=ssc] .info .rr{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}#cv[data-lv=ssc] .info .r{grid-template-columns:30mm 1fr;margin-top:.2em}
+ul.cols{columns:2;column-gap:8mm}
+#cv.flat .blk .rr{display:block}#cv.flat .blk .r{display:inline-block;margin-right:1.4em;vertical-align:top}#cv.flat .blk .r span{display:inline}#cv.flat .blk .r span:first-child{margin-right:.35em}#cv.flat ul.cols{columns:1}#cv.flat[data-lv=ssc] .info .rr{grid-template-columns:1fr}
+.sigbox{margin:1.2em 0 0 auto;width:70mm}
+.sigarea{min-height:17mm;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.sigimg{display:block;max-height:17mm;max-width:66mm}
+.sig{border-top:1px solid #000;text-align:center;padding-top:1mm}
+dialog{border:1px solid #888;border-radius:10px;padding:14px;font:14px system-ui,"Noto Sans Bengali",sans-serif;width:min(560px,92vw)}
+dialog canvas{display:block;width:100%;height:auto;border:1px dashed #888;touch-action:none;cursor:crosshair}
+.acts{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+#aScore{font-size:34px;font-weight:700}
+#aList{list-style:none;padding:0;margin:8px 0;max-height:36vh;overflow:auto}
+#aList li{padding:3px 0 3px 20px;position:relative;font-size:13px}
+#aList li::before{position:absolute;left:0;font-weight:700}
+#aList .ok::before{content:"✓";color:#2e9e5b}#aList .mid::before{content:"◐";color:#e0a100}#aList .no::before{content:"✗";color:#c0392b}
+#jd{width:100%;height:80px;font:13px system-ui,sans-serif}
+@media(max-width:820px){.page{zoom:.45;margin:8px 0}}
+@page{size:A4;margin:12mm 14mm}
+@media print{
+ body{background:#fff}
+ .tb,dialog{display:none!important}
+ .page{margin:0;box-shadow:none;width:auto;min-height:0;padding:0;zoom:1}
+ .blk,li,.r,.sigbox{break-inside:avoid}
+ h2{break-after:avoid}
+ [contenteditable]:hover,[contenteditable]:focus{outline:none;background:none}
+ .cur{background:none}
+ #p1{break-after:page}#cv.one #p1{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="tb" id="tb">
+ <div class="g"><b>ফরম্যাট:</b><button class="lv" data-v="ssc">এস.এস.সি</button><button class="lv" data-v="hsc">এইচ.এস.সি</button><button class="lv" data-v="bachelor">ডিগ্রি / অনার্স</button><button class="lv" data-v="masters">মাস্টার্স</button></div>
+ <div class="g"><b>স্টাইল:</b><select id="sty"><option value="rule">রেখা-টানা</option><option value="mid">মাঝখানে</option><option value="dia">ডায়মন্ড</option><option value="dash">ছোট ড্যাশ</option><option value="tl">টাইমলাইন</option><option value="serif">এলিগ্যান্ট সেরিফ</option></select><b>রঙ:</b><input type="color" id="clr" value="#17375e"></div>
+ <div class="g"><b>ঐচ্ছিক বিভাগ:</b><label><input type="checkbox" class="opt" data-opt="training" checked>Training</label><label><input type="checkbox" class="opt" data-opt="experience" checked>Experience</label><label><input type="checkbox" class="opt" data-opt="reference" checked>Reference</label><label><input type="checkbox" class="opt" data-opt="achievements">Achievements</label><label><input type="checkbox" class="opt" data-opt="hobbies">Hobbies</label></div>
+ <div class="g"><label><input type="checkbox" id="flat" checked>১ কলাম (ATS-নিরাপদ)</label></div>
+ <div class="g"><b>সারি:</b><button id="rAdd">＋ যোগ</button><button id="rDel">✕ মুছুন</button><b>বিভাগ:</b><button id="sAdd">＋ কপি যোগ</button><button id="sDel">✕ মুছুন</button></div>
+ <div class="g"><button id="bPh">ছবি বদল</button><button id="bPhVis">ছবি দেখান/লুকান</button><button id="bSigUp">স্বাক্ষর (ছবি)</button><button id="bSigDraw">স্বাক্ষর আঁকুন</button><button id="bSigDel">স্বাক্ষর মুছুন</button></div>
+ <div class="g"><button id="bSkill">স্কিল যোগ করুন</button><button id="bUndo">পূর্বাবস্থা</button><button id="chip">ATS স্কোর</button><button id="bPrint">PDF ডাউনলোড</button><button id="bDocx">Word ডাউনলোড</button><button id="bFile">এডিটযোগ্য ফাইল ডাউনলোড</button><button id="bReset">রিসেট</button></div>
+ <span class="hint" id="msg">সিভির যে সারিতে ক্লিক করবেন (হলুদ দাগ), ওপরের সারি/বিভাগ বাটন সেটির ওপরেই কাজ করবে। তথ্য নিজে থেকেই সেভ হয়।</span>
+ <input type="file" id="fPh" accept="image/*" hidden><input type="file" id="fSig" accept="image/*" hidden>
+</div>
+
+<div id="cv"></div>
+
+<template id="tpl">
+<section class="page" id="p1"><div class="pgc" id="c1">
+ <div class="top">
+  <div class="id">
+   <h1>MD. SHOWN MONDOL</h1>
+   <div class="hl">Supply Chain &amp; Procurement Professional</div>
+   <div class="ci"><span>Phone: +8801858-308066</span></div>
+   <div class="ci"><span>Email: shawonmondol121@gmail.com</span></div>
+   <div class="ci"><span>Address: Palashbari, Gaibandha, Bangladesh</span></div>
+  </div>
+  <div class="photo" id="photoBox" tabindex="0" role="button" aria-label="ছবি পরিবর্তন"><img id="photo" alt="Profile photo" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 350'%3E%3Crect width='270' height='350' fill='%23a9d4f2'/%3E%3Ccircle cx='135' cy='125' r='52' fill='%23c58c63'/%3E%3Cpath d='M82 112c0-45 30-62 55-62s53 17 53 62c-12-22-32-30-54-30s-42 8-54 30z' fill='%23161616'/%3E%3Cpath d='M30 350c0-70 45-110 105-110s105 40 105 110z' fill='%23f4f6f8'/%3E%3Cpath d='M122 245h26l8 55-21 20-21-20z' fill='%23111'/%3E%3C/svg%3E"></div>
+ </div>
+ <div class="sec" data-k="summary" data-show="bachelor masters" data-o="0,0,2,2"><h2>Professional Summary</h2>
+  <p class="just">Supply Chain &amp; Procurement professional with practical experience in garments accessories sourcing, order processing, vendor coordination, and quality inspection. Skilled in order documentation, production and delivery follow-up, and buyer quality compliance across RMG operations.</p></div>
+ <div class="sec" data-k="objective" data-show="ssc hsc bachelor" data-o="1,1,1,1"><h2>Career Objective</h2>
+  <p class="just">To start my professional career as a Trainee Manager at RFL Group where I can learn organizational operations, enhance my management and leadership skills, and contribute positively to the company’s long-term success.</p></div>
+ <div class="sec" data-k="education" data-o="2,2,3,3"><h2>Education</h2>
+  <div class="blk" data-show="masters"><h3>Master of Business Administration (MBA)</h3><div class="rr"><div class="r"><span>Institution:</span><span>University name</span></div><div class="r"><span>Result:</span><span>CGPA 3.50 (out of 4.00)</span></div><div class="r"><span>Year:</span><span>2025</span></div><div class="r"><span>Subject:</span><span>Management</span></div></div></div>
+  <div class="blk" data-show="bachelor masters"><h3>Bachelor of Business Administration (BBA)</h3><div class="rr"><div class="r"><span>Institution:</span><span>College / University name</span></div><div class="r"><span>Result:</span><span>CGPA 2.64 (out of 4.00)</span></div><div class="r"><span>Year:</span><span>2023</span></div><div class="r"><span>Group:</span><span>B.B.A</span></div><div class="r"><span>Board:</span><span>National University</span></div></div></div>
+  <div class="blk" data-show="hsc bachelor masters"><h3>Higher Secondary School Certificate (H.S.C)</h3><div class="rr"><div class="r"><span>Institution:</span><span>College name</span></div><div class="r"><span>Result:</span><span>GPA 3.00 (out of 5.00)</span></div><div class="r"><span>Year:</span><span>2018</span></div><div class="r"><span>Group:</span><span>Business Studies</span></div><div class="r"><span>Board:</span><span>Dinajpur</span></div></div></div>
+  <div class="blk"><h3>Secondary School Certificate (S.S.C)</h3><div class="rr"><div class="r"><span>Institution:</span><span>School name</span></div><div class="r"><span>Result:</span><span>GPA 3.72 (out of 5.00)</span></div><div class="r"><span>Year:</span><span>2016</span></div><div class="r"><span>Group:</span><span>Science</span></div><div class="r"><span>Board:</span><span>Dinajpur</span></div></div></div>
+ </div>
+ <div class="sec" data-k="projects" data-show="bachelor masters" data-o="0,0,6,4"><h2>Projects, Internship &amp; Thesis</h2>
+  <ul><li>Project / thesis title – one line on what you did and the result (e.g., reduced lead time by 10%).</li></ul></div>
+ <div class="sec" data-k="experience" data-opt="experience" data-o="5,5,4,5"><h2>Work Experience</h2>
+  <ul><li>Store Manager, RFL Warehouse Walkar Footwear – 6 months.</li><li>Sr. Executive, Abul Khair Group – 6 months.</li></ul></div>
+ <div class="sec" data-k="skills" data-o="3,3,5,6"><h2>Skills</h2>
+  <ul class="cols"><li>Supply Chain &amp; Procurement Operations</li><li>Vendor &amp; Buyer Coordination</li><li>Quality Inspection &amp; Compliance</li><li>Order Follow-up &amp; Documentation</li><li>MS Excel (basic formulas, VLOOKUP)</li><li>MS Word &amp; Email Communication</li><li>Teamwork &amp; Cross-functional Coordination</li></ul></div>
+ <div class="sec" data-k="publications" data-show="masters" data-o="0,0,0,7"><h2>Research &amp; Publications</h2>
+  <ul><li>Author name (Year). Paper title. Journal / Conference.</li></ul></div>
+ <div class="sec" data-k="training" data-opt="training" data-o="4,4,7,8"><h2>Certifications &amp; Training</h2>
+  <ul><li>Supply Chain Management (RMG STAR) – Trainer: Mohammad Alamin.</li><li>AIFT-SCM.</li></ul></div>
+ <div class="sec" data-k="achievements" data-opt="achievements" data-show="hsc bachelor masters" data-o="0,4,8,9"><h2>Achievements</h2>
+  <ul><li>1+ year hands-on experience in garments accessories procurement.</li><li>Handled buyer and supplier coordination for multiple orders.</li><li>Practical experience in quality inspection and buyer compliance.</li></ul></div>
+</div></section>
+<section class="page" id="p2"><div class="pgc" id="c2">
+ <div class="sec" data-pg="2" data-k="languages" data-o="6,6,9,10"><h2>Languages</h2>
+  <ul><li>Bangla – Fluent</li><li>English – Intermediate</li></ul></div>
+ <div class="sec" data-pg="2" data-k="hobbies" data-opt="hobbies" data-o="6,6,9,10"><h2>Hobbies</h2>
+  <ul><li>Reading books</li><li>Traveling</li><li>Gardening</li></ul></div>
+ <div class="sec info" data-pg="2" data-k="personal" data-o="7,7,10,11"><h2>Personal Information</h2><div class="rr">
+  <div class="r"><span>Father’s Name:</span><span>Md. Raza Mondol</span></div><div class="r"><span>Mother’s Name:</span><span>Most. Shahinur Begum</span></div><div class="r"><span>Permanent Address:</span><span>Vill: Purbo-Gopinathpur, P.S: Palashbari, Dist: Gaibandha</span></div><div class="r"><span>Date of Birth:</span><span>01/05/2000</span></div><div class="r"><span>Nationality:</span><span>Bangladeshi</span></div><div class="r"><span>National ID No:</span><span>1115979674</span></div><div class="r"><span>Religion:</span><span>Islam</span></div><div class="r"><span>Marital Status:</span><span>Unmarried</span></div><div class="r"><span>Blood Group:</span><span>AB+</span></div><div class="r"><span>Height:</span><span>5.8″</span></div><div class="r"><span>Weight:</span><span>65 Kg</span></div>
+ </div></div>
+ <div class="sec" data-pg="2" data-k="reference" data-opt="reference" data-o="8,8,11,12"><h2>Reference</h2>
+  <div class="ci"><span>Mohammad Alamin – Trainer, RMG STAR</span></div><div class="ci"><span>Phone: 01715-006240</span></div></div>
+ <div class="sec" data-pg="2" data-k="declaration" data-o="9,9,12,13"><h2>Declaration</h2>
+  <p>All information in this resume is true and correct to the best of my knowledge and belief.</p>
+  <div class="sigbox"><div class="sigarea" id="sigArea" title="স্বাক্ষর যোগ করতে ক্লিক করুন"><img class="sigimg" id="sigImg" alt="Signature" hidden></div><div class="sig">Md. Shown Mondol</div></div></div>
+</div></section>
+</template>
+
+<dialog id="dlg"><canvas id="pad" width="840" height="320"></canvas><div class="acts"><button id="dClear">পরিষ্কার</button><button id="dCancel">বাতিল</button><button id="dOk">স্বাক্ষর বসান</button></div></dialog>
+
+<dialog id="ad">
+ <div><b>ATS স্কোর (স্ক্যানার-ধাঁচের হিসাব)</b></div><div id="aScore">0/100</div><div id="aNote" style="font-size:12px;opacity:.85"></div>
+ <ul id="aList"></ul>
+ <div><b>চাকরির বিজ্ঞপ্তির সাথে মেলান</b> (ঐচ্ছিক – ইংরেজি বিজ্ঞপ্তি পেস্ট করুন)</div>
+ <textarea id="jd" placeholder="Paste job description here"></textarea>
+ <div id="aKw"></div>
+ <div class="acts"><button id="aGo">কিওয়ার্ড মেলান</button><button id="aClose">বন্ধ করুন</button></div>
+</dialog>
+
+<dialog id="sk">
+ <div><b>স্কিল যোগ / বাদ দিন</b></div>
+ <div style="display:flex;gap:6px;margin:8px 0"><input id="skIn" list="skDl" placeholder="স্কিলের নাম লিখে Enter চাপুন (কমা দিয়ে একাধিক)"><button id="skAddB">যোগ</button></div>
+ <div><b>আপনার স্কিল</b> (চাপলে বাদ যাবে):</div><div id="skCur"></div>
+ <div style="margin-top:10px"><b>পরামর্শ:</b> <select id="skCat"></select> (চাপলে যোগ হবে)</div><div id="skSug"></div>
+ <datalist id="skDl"></datalist>
+ <div class="acts"><button id="skClose">সম্পন্ন</button></div>
+</dialog>
+<script id="seed" type="application/json">{}</script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},cv=$('cv'),KEY='cv-builder-v4',LVS=['ssc','hsc','bachelor','masters'],LV='bachelor',OPT={training:1,experience:1,reference:1,achievements:0,hobbies:0},ST='bar',CLR='#17375e',UCS=0,JD='',FL=1,DEF={ssc:['rule','#1c7c54'],hsc:['dia','#1f5fa8'],bachelor:['dash','#17375e'],masters:['serif','#6b1f2a']},undo=[],cur=null,curSec=null,tm;
+ var ROW='.r,li,.ci,.blk,p.just',MSG='প্রথমে সিভির কোনো লেখার ওপর ক্লিক করুন।';
+ function clean(){var c=cv.cloneNode(true);c.querySelectorAll('.cur').forEach(function(e){e.classList.remove('cur')});return c.innerHTML}
+ function state(){return{lv:LV,html:clean(),t:Date.now(),opt:OPT,st:ST,clr:CLR,ucs:UCS,hw:1,jd:JD,fl:FL}}
+ function persist(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+ function prep(){cv.querySelectorAll('h1,h2,h3,.hl,p,ul,.r span,.ci span,.sig').forEach(function(e){e.contentEditable='true';e.spellcheck=false})}
+ function apply(){
+  var i=LVS.indexOf(LV);cv.dataset.lv=LV;if(!UCS&&DEF[LV]){ST=DEF[LV][0];CLR=DEF[LV][1]}if(['rule','mid','dash','tl','dia','serif'].indexOf(ST)<0)ST=DEF[LV][0];cv.dataset.st=ST;cv.classList.toggle('flat',!!FL);$('flat').checked=!!FL;cv.style.setProperty('--ac',CLR);$('sty').value=ST;$('clr').value=CLR;document.querySelectorAll('.opt').forEach(function(c){c.checked=!!OPT[c.dataset.opt]});
+  cv.querySelectorAll('[data-show],.sec[data-k]').forEach(function(e){var k=e.dataset.k;e.hidden=!!((e.dataset.show&&e.dataset.show.split(' ').indexOf(LV)<0)||(k&&(k in OPT)&&!OPT[k]))});
+  cv.querySelectorAll('[data-o]').forEach(function(e){e.style.order=e.dataset.o.split(',')[i]});
+  document.querySelectorAll('.lv').forEach(function(b){b.classList.toggle('on',b.dataset.v===LV)});
+  var c1=$('c1'),c2=$('c2');
+  cv.querySelectorAll('.sec[data-pg="2"]').forEach(function(s){(LV==='ssc'?c1:c2).appendChild(s)});
+  $('p2').hidden=LV==='ssc';cv.classList.toggle('one',LV==='ssc');
+  chip();
+ }
+ var PH=270*96/25.4;
+ function fitPage(id,fv,gv,fmin,fmax,gmin,gmax){
+  var c=$(id);if(!c||!c.offsetParent)return;
+  function set(s){cv.style.setProperty(fv,(fmin+s*(fmax-fmin)).toFixed(2)+'pt');cv.style.setProperty(gv,(gmin+s*(gmax-gmin)).toFixed(2)+'em')}
+  function h(){return c.offsetHeight}
+  c.style.minHeight='0';c.style.justifyContent='flex-start';
+  set(1);
+  if(h()>PH+2){
+   var lo=0,hi=1,f;set(0);
+   if(h()>PH+2){for(f=fmin;f>7;f-=.25){cv.style.setProperty(fv,f+'pt');if(h()<=PH+2)break}}
+   else{for(var i=0;i<9;i++){var m=(lo+hi)/2;set(m);if(h()<=PH+2)lo=m;else hi=m}set(lo)}
+  }
+  var slack=PH-h(),n=[].filter.call(c.children,function(e){return e.offsetParent}).length;
+  c.style.minHeight='';
+  c.style.justifyContent=(n>1&&slack>0&&slack<=6*3.78*(n-1))?'space-between':'flex-start';
+ }
+ function fit(){
+  fitPage('c1','--f1','--g1',8,LV==='hsc'?13.5:12,.45,1);
+  fitPage('c2','--f2','--g2',10,16,.6,1.2);
+ }
+ function snap(){undo.push([clean(),JSON.stringify(OPT)]);if(undo.length>30)undo.shift()}
+ function later(){clearTimeout(tm);tm=setTimeout(function(){persist();chip()},500)}
+
+ /* লোড */
+ var seed={},ls={};
+ try{seed=JSON.parse($('seed').textContent)||{}}catch(e){}
+ try{ls=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ var st=(ls.t||0)>(seed.t||0)?ls:seed;
+ if(st.html){cv.innerHTML=st.html;LV=st.lv||LV}else cv.innerHTML=$('tpl').innerHTML;
+ if(st.html&&!st.hw){var pr=cv.querySelector('.sec[data-k=personal] .rr');if(pr&&!/Height/.test(pr.textContent)){['Height:|5.8″','Weight:|65 Kg'].forEach(function(x){var p=x.split('|'),d=document.createElement('div');d.className='r';d.innerHTML='<span></span><span></span>';d.children[0].textContent=p[0];d.children[1].textContent=p[1];pr.appendChild(d)})}}
+ if(st.opt)OPT=Object.assign({achievements:0,hobbies:0},st.opt);if(st.jd)JD=st.jd;if('fl' in st)FL=st.fl;if(st.st){ST=st.st;CLR=st.clr||CLR;UCS=st.ucs||0}
+ prep();
+ document.querySelectorAll('.lv').forEach(function(b){b.onclick=function(){LV=b.dataset.v;apply();persist()}});
+ $('tb').addEventListener('mousedown',function(e){if(e.target.closest('button'))e.preventDefault()});
+ cv.addEventListener('input',later);
+ cv.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+ cv.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.closest&&e.target.closest('.r span,.ci span,h1,h2,h3,.hl,.sig'))e.preventDefault();
+  if((e.key==='Enter'||e.key===' ')&&e.target.id==='photoBox'){e.preventDefault();$('fPh').click()}
+ });
+
+ /* বর্তমান সারি */
+ function mark(r){if(cur)cur.classList.remove('cur');cur=r;if(r)r.classList.add('cur')}
+ document.addEventListener('selectionchange',function(){
+  var s=getSelection();if(!s.anchorNode)return;
+  var n=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentNode;
+  if(!n||!cv.contains(n))return;
+  mark(n.closest(ROW));curSec=n.closest('.sec');
+ });
+ function delSec(){if(!curSec)return;if(!confirm('পুরো বিভাগটি মুছবেন?'))return;snap();var k=curSec.dataset.k;curSec.remove();curSec=null;mark(null);if(k&&(k in OPT)&&!cv.querySelector('.sec[data-k="'+k+'"]'))OPT[k]=0;apply();persist()}
+ $('rAdd').onclick=function(){
+  if(!cur||!cv.contains(cur))return alert(MSG);
+  snap();var c=cur.cloneNode(true);c.classList.remove('cur');
+  if(cur.matches('.r')){var s=c.querySelectorAll('span');s[0].textContent='Label:';s[1].textContent='Details'}
+  else if(cur.matches('li')){c.textContent='New item'}
+  cur.parentNode.insertBefore(c,cur.nextSibling);mark(c);persist();chip();
+ };
+ $('rDel').onclick=function(){
+  if(!cur||!cv.contains(cur))return alert(MSG);
+  if(cur.parentNode.children.length===1){if(curSec&&confirm('এটি শেষ সারি। পুরো বিভাগ মুছবেন?'))delSec();return}
+  snap();var nx=cur.nextElementSibling||cur.previousElementSibling;cur.remove();mark(nx);persist();chip();
+ };
+ $('sAdd').onclick=function(){if(!curSec)return alert(MSG);snap();var c=curSec.cloneNode(true);c.querySelectorAll('.cur').forEach(function(e){e.classList.remove('cur')});curSec.parentNode.insertBefore(c,curSec.nextSibling);persist();chip()};
+ $('sDel').onclick=function(){if(!curSec)return alert(MSG);delSec()};
+ $('bUndo').onclick=function(){if(undo.length){var u=undo.pop();cv.innerHTML=u[0];OPT=JSON.parse(u[1]);cur=curSec=null;prep();apply();persist()}};
+
+ /* ছবি ও স্বাক্ষর */
+ function shrink(f,max,type,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(type,.92))};im.src=r.result};r.readAsDataURL(f)}
+ $('bPh').onclick=function(){$('fPh').click()};
+ $('fPh').onchange=function(){var f=this.files[0];if(f)shrink(f,600,'image/jpeg',function(u){$('photo').src=u;$('photoBox').hidden=false;persist()});this.value=''};
+ $('bPhVis').onclick=function(){var b=$('photoBox');b.hidden=!b.hidden;persist()};
+ function setSig(u){var i=$('sigImg');i.src=u;i.hidden=false;persist()}
+ $('fSig').onchange=function(){var f=this.files[0];if(f)shrink(f,700,'image/png',setSig);this.value=''};
+ $('bSigUp').onclick=function(){$('fSig').click()};
+ $('bSigDel').onclick=function(){var i=$('sigImg');i.hidden=true;i.removeAttribute('src');persist()};
+ cv.addEventListener('click',function(e){if(e.target.closest('#photoBox'))$('fPh').click();if(e.target.closest('#sigArea'))$('fSig').click()});
+ var dlg=$('dlg'),pad=$('pad'),x=pad.getContext('2d'),dr=false;
+ function pos(e){var r=pad.getBoundingClientRect();return[(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]}
+ pad.onpointerdown=function(e){dr=true;pad.setPointerCapture(e.pointerId);var p=pos(e);x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);x.stroke()};
+ pad.onpointermove=function(e){if(!dr)return;var p=pos(e);x.lineTo(p[0],p[1]);x.stroke()};
+ pad.onpointerup=function(){dr=false};
+ $('bSigDraw').onclick=function(){x.clearRect(0,0,pad.width,pad.height);dlg.showModal()};
+ $('dClear').onclick=function(){x.clearRect(0,0,pad.width,pad.height)};
+ $('dCancel').onclick=function(){dlg.close()};
+ $('dOk').onclick=function(){setSig(pad.toDataURL('image/png'));dlg.close()};
+
+ /* ATS স্কোর */
+ var STOP=' with that this have from will your their about which would there been were into more also such than them they when what over only other some work team years year able must should including strong ability experience skills'.split(' ');
+ var VERBS='managed led developed coordinated handled processed prepared improved reduced increased maintained supervised monitored ensured implemented organized arranged followed negotiated inspected reviewed analyzed created delivered trained achieved completed supported'.split(' ');
+ function vis(e){return e.offsetParent!==null}
+ function ats(jd){
+  var t=cv.innerText.toLowerCase(),it=[],sc=0;
+  function add(g,l,mx,got,tip){got=Math.max(0,Math.min(mx,Math.round(got)));sc+=got;it.push([g,l,got,mx,tip])}
+  var hs=[].filter.call(cv.querySelectorAll('h2'),vis).map(function(x){return x.innerText.toLowerCase()}).join('|');
+  var nm=cv.querySelector('h1');
+  add('ফরম্যাট','নাম',3,nm&&nm.innerText.trim().length>2?3:0,'শীর্ষে পূর্ণ নাম দিন।');
+  add('ফরম্যাট','ইমেইল',4,/[\w.+-]+@[\w-]+\.[\w.-]+/.test(t)?4:0,'সঠিক ইমেইল দিন।');
+  add('ফরম্যাট','ফোন নম্বর',4,/\+?\d[\d\s-]{8,}\d/.test(t)?4:0,'ফোন নম্বর দিন।');
+  [['Education',/educat|academic/],['Experience',/experien|employ|work/],['Skills',/skill|expertise/],['Summary/Objective',/objective|summary|profile/]].forEach(function(x,i){add('ফরম্যাট','শিরোনাম: '+x[0],i<3?4:3,x[1].test(hs)?9:0,'স্ট্যান্ডার্ড শিরোনাম রাখুন ('+x[0]+')।')});
+  add('ফরম্যাট','১ কলাম লেআউট',5,FL?5:0,'টুলবারে "১ কলাম" টিক দিন — ATS অনেক সময় দুই কলাম উল্টোপাল্টা পড়ে।');
+  add('ফরম্যাট','টেক্সট-ভিত্তিক ফাইল',4,4,'');
+  var n=t.split(/\s+/).filter(Boolean).length;
+  add('কনটেন্ট','শব্দসংখ্যা ('+n+')',5,n>=200&&n<=700?5:(n>=120&&n<=900?2:0),'২০০–৭০০ শব্দ আদর্শ।');
+  var vl=[].filter.call(cv.querySelectorAll('li'),vis);
+  add('কনটেন্ট','বুলেট পয়েন্ট ('+vl.length+')',4,vl.length>=6?4:vl.length/6*4,'কমপক্ষে ৬টি বুলেট রাখুন।');
+  var q=vl.filter(function(l){var s=l.closest('.sec');return s&&/experience|achievements|projects/.test(s.dataset.k)&&/\d/.test(l.innerText)}).length;
+  add('কনটেন্ট','সংখ্যাসহ অর্জন ('+q+')',4,q>=3?4:q/3*4,'অন্তত ৩টি পয়েন্টে সংখ্যা/ফলাফল দিন (যেমন ১০% কমানো)।');
+  var av=vl.filter(function(l){return VERBS.indexOf(l.innerText.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g,''))>-1}).length;
+  add('কনটেন্ট','ক্রিয়া দিয়ে শুরু পয়েন্ট ('+av+')',4,av>=3?4:av/3*4,'পয়েন্ট ক্রিয়া দিয়ে শুরু করুন (Managed, Handled, Reduced…)।');
+  var yrs=(t.match(/\b(19|20)\d{2}\b/g)||[]).length;
+  add('কনটেন্ট','সাল/তারিখ ('+yrs+')',4,yrs>=3?4:yrs/3*4,'শিক্ষা ও অভিজ্ঞতায় সাল দিন।');
+  var ob=[].filter.call(cv.querySelectorAll('.sec[data-k=summary],.sec[data-k=objective]'),vis)[0],ow=ob?ob.querySelector('p').innerText.split(/\s+/).length:0;
+  add('কনটেন্ট','সারাংশের দৈর্ঘ্য ('+ow+')',4,ow>=15&&ow<=80?4:1,'২–৪ লাইনের সারাংশ লিখুন।');
+  var kw=null,kwGot=0;
+  if(jd&&jd.trim()){
+   var ws=jd.toLowerCase().match(/[a-z][a-z+#.-]{3,}/g)||[],f={};
+   ws.forEach(function(w){if(STOP.indexOf(w)<0)f[w]=(f[w]||0)+1});
+   var top=Object.keys(f).sort(function(a,b){return f[b]-f[a]}).slice(0,40);
+   function has(w){return t.indexOf(w.slice(0,Math.max(5,w.length-2)))>-1}
+   var hit=top.filter(has);
+   kw={pct:top.length?Math.round(hit.length/top.length*100):0,miss:top.filter(function(w){return !has(w)}).slice(0,15)};
+   kwGot=Math.round(kw.pct*.4);
+   it.push(['কিওয়ার্ড','Job match '+kw.pct+'%',kwGot,40,'বিজ্ঞপ্তির শব্দ আপনার সিভিতে স্বাভাবিকভাবে যোগ করুন।']);
+  }
+  return{total:kw?sc+kwGot:Math.round(sc/60*100),it:it,kw:kw};
+ }
+ function chip(){fit();var r=ats(JD),s=r.total,c=$('chip');c.textContent=(r.kw?'ATS স্কোর: ':'ATS ফরম্যাট: ')+s+'/100';c.className=s>=80?'good':s>=60?'mid':'low'}
+ function render(){
+  var r=ats(JD),h='',g='';
+  r.it.forEach(function(x){if(x[0]!==g){g=x[0];h+='<li style="font-weight:700;padding-left:0;margin-top:6px">'+g+'</li>'}h+='<li class="'+(x[2]>=x[3]?'ok':x[2]>0?'mid':'no')+'">'+x[1]+' – '+x[2]+'/'+x[3]+(x[2]<x[3]&&x[4]?'<br><small>'+x[4]+'</small>':'')+'</li>'});
+  $('aList').innerHTML=h;$('aScore').textContent=r.total+'/100';
+  $('aNote').textContent=r.kw?'ফরম্যাট ৩৫ + কনটেন্ট ২৫ + কিওয়ার্ড ৪০ নম্বর। এটি স্ক্যানার-ধাঁচের হিসাব; Workday/Taleo-র মতো সিস্টেমের আসল স্কোর কোনো টুল দিতে পারে না।':'এখন শুধু ফরম্যাট ও কনটেন্ট দেখা হয়েছে (১০০-তে রূপান্তরিত)। আসল ATS স্কোর চাকরির বিজ্ঞপ্তির সাথে কিওয়ার্ড মেলার ওপর নির্ভর করে — নিচে বিজ্ঞপ্তি পেস্ট করুন।';
+  $('aKw').innerHTML=r.kw&&r.kw.miss.length?'সিভিতে নেই: '+r.kw.miss.join(', '):'';
+ }
+ $('chip').onclick=function(){$('jd').value=JD;render();$('ad').showModal()};
+ $('aGo').onclick=render;
+ $('aClose').onclick=function(){$('ad').close()};
+
+ /* প্রিন্ট, ফাইল, রিসেট */
+ var HINT=$('msg').textContent;
+ function say(t){var m=$('msg');m.textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){m.textContent=HINT},9000)}
+ $('bPrint').onclick=function(){
+  mark(null);if(document.activeElement)document.activeElement.blur();
+  var t0=document.title,n=cv.querySelector('h1');document.title='CV - '+(n?n.textContent.trim():'');
+  say('প্রিন্ট বক্সে Destination: "Save as PDF" বেছে Save চাপুন (Margins: Default)।');
+  window.print();document.title=t0;
+ };
+ $('bFile').onclick=function(){
+  mark(null);persist();
+  $('seed').textContent=JSON.stringify(state()).replace(/</g,'\\u003c');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+  a.download='my-cv-editable.html';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+ };
+ $('bReset').onclick=function(){
+  if(!confirm('সব তথ্য মুছে নমুনায় ফিরে যাবেন?'))return;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  cv.innerHTML=$('tpl').innerHTML;LV='bachelor';OPT={training:1,experience:1,reference:1,achievements:0,hobbies:0};UCS=0;undo=[];cur=curSec=null;prep();apply();
+ };
+ var SKL={'সাপ্লাই চেইন ও গার্মেন্টস':['Procurement','Vendor Management','Merchandising','Inventory Management','Warehouse Management','Logistics','Import/Export Documentation','Quality Control','Buyer Compliance','Order Follow-up','Production Planning','Costing','Supplier Evaluation','ERP / SAP'],
+  'অফিস ও আইটি':['MS Excel','VLOOKUP','Pivot Table','MS Word','MS PowerPoint','Google Workspace','Email Communication','Data Entry','Typing','Basic Computer Skills'],
+  'সফট স্কিল':['Communication','Teamwork','Leadership','Time Management','Problem Solving','Critical Thinking','Adaptability','Negotiation','Decision Making','Working Under Pressure'],
+  'মার্কেটিং ও সেলস':['Digital Marketing','SEO','Social Media Marketing','Content Writing','Facebook Ads','Sales Strategy','Market Research','Customer Relationship Management','Branding','Email Marketing'],
+  'অ্যাকাউন্টিং ও ফাইন্যান্স':['Bookkeeping','Tally','QuickBooks','Financial Reporting','Budgeting','Tax Filing','Accounts Payable','Accounts Receivable','Auditing','Cost Analysis'],
+  'প্রোগ্রামিং ও ডিজাইন':['HTML','CSS','JavaScript','Python','SQL','WordPress','Photoshop','Illustrator','Canva','Video Editing','UI/UX Design','Git'],
+  'এইচআর ও অ্যাডমিন':['Recruitment','Payroll','Employee Relations','Office Administration','Record Keeping','Report Writing','Scheduling','Compliance'],
+  'কাস্টমার সার্ভিস':['Customer Support','Complaint Handling','Call Handling','Order Processing','Product Knowledge','Follow-up']};
+ function skUl(){ensure('skills');return cv.querySelector('.sec[data-k="skills"] ul')}
+ function skList(){return [].map.call(skUl().querySelectorAll('li'),function(l){return l.textContent.trim()})}
+ function skAdd(v){
+  var have=skList().map(function(x){return x.toLowerCase()}),u=skUl(),n=0;
+  String(v).split(/[,،\n]/).forEach(function(s){s=s.trim();if(!s||have.indexOf(s.toLowerCase())>-1)return;if(!n)snap();var li=document.createElement('li');li.textContent=s;u.appendChild(li);have.push(s.toLowerCase());n++});
+  if(n){skRender();persist();chip()}
+ }
+ function skDel(i){var l=skUl().querySelectorAll('li')[i];if(!l)return;snap();l.remove();skRender();persist();chip()}
+ function skRender(){
+  var cur=skList(),low=cur.map(function(x){return x.toLowerCase()}),cb=$('skCur'),sb=$('skSug');
+  cb.innerHTML='';sb.innerHTML='';
+  cur.forEach(function(s,i){var b=document.createElement('button');b.className='chip';b.textContent=s+' ✕';b.onclick=function(){skDel(i)};cb.appendChild(b)});
+  if(!cur.length)cb.textContent='কোনো স্কিল নেই';
+  (SKL[$('skCat').value]||[]).forEach(function(s){var b=document.createElement('button');b.className='chip sug';b.textContent='＋ '+s;b.disabled=low.indexOf(s.toLowerCase())>-1;b.onclick=function(){skAdd(s)};sb.appendChild(b)});
+ }
+ (function(){var sel=$('skCat'),all=[];Object.keys(SKL).forEach(function(k){var o=document.createElement('option');o.textContent=k;sel.appendChild(o);all=all.concat(SKL[k])});
+  all.forEach(function(s){var o=document.createElement('option');o.value=s;$('skDl').appendChild(o)});sel.onchange=skRender})();
+ $('bSkill').onclick=function(){skRender();$('sk').showModal();$('skIn').focus()};
+ $('skAddB').onclick=function(){skAdd($('skIn').value);$('skIn').value='';$('skIn').focus()};
+ $('skIn').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();skAdd(this.value);this.value=''}};
+ $('skClose').onclick=function(){$('sk').close()};
+ /* Word (.docx) – ZIP নিজে তৈরি, কোনো বাইরের লাইব্রেরি লাগে না */
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+ function rn(t,o){o=o||{};return '<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+(o.z||ZB)+'"/><w:szCs w:val="'+(o.z||ZB)+'"/>'+'</w:rPr><w:t xml:space="preserve">'+esc(t)+'</w:t></w:r>'}
+ var TAB='<w:r><w:tab/></w:r>',ZB=21,ZK=1;
+ function zOf(id){return Math.max(14,Math.min(id==='c1'?24:26,Math.floor(parseFloat(getComputedStyle($(id)).fontSize)*0.75*2*(LV==='ssc'&&id==='c1'?0.88:0.94))))}
+ function pp(runs,o){o=o||{};return '<w:p><w:pPr>'+(o.keep?'<w:keepNext/>':'')+(o.pb?'<w:pageBreakBefore/>':'')+(o.bd?'<w:pBdr>'+o.bd+'</w:pBdr>':'')+(o.tab?'<w:tabs><w:tab w:val="left" w:pos="'+o.tab+'"/></w:tabs>':'')+'<w:spacing w:before="'+Math.round((o.bf||0)*ZK)+'" w:after="'+Math.round((o.af==null?40:o.af)*ZK)+'"/>'+(o.ind||'')+(o.jc?'<w:jc w:val="'+o.jc+'"/>':'')+'</w:pPr>'+runs+'</w:p>'}
+ function pic(rid,id,cx,cy){return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="Image'+id+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="Image'+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'}
+ function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=rej;i.src=src})}
+ function b64(u){var s=atob(u.split(',')[1]),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+ function crc32(b){var t=crc32.t,c,i,k,r=-1;if(!t){t=crc32.t=[];for(i=0;i<256;i++){c=i;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}}for(i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+ function zip(files){
+  var enc=new TextEncoder(),parts=[],cen=[],off=0;
+  files.forEach(function(f){
+   var nm=enc.encode(f.n),crc=crc32(f.d),sz=f.d.length,l=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+   l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x0800,true);l.setUint16(12,0x21,true);l.setUint32(14,crc,true);l.setUint32(18,sz,true);l.setUint32(22,sz,true);l.setUint16(26,nm.length,true);
+   c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+   parts.push(new Uint8Array(l.buffer),nm,f.d);cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz;
+  });
+  var cs=cen.reduce(function(a,b){return a+b.length},0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ }
+ async function makeDocx(){
+  var A=CLR.replace('#','').toUpperCase(),enc=new TextEncoder(),files=[],rels='',body='',n=0;ZB=zOf('c1');ZK=ZB/21;
+  function ok(e){return e.offsetParent!==null}
+  function tx(e){return e.textContent.replace(/\s+/g,' ').trim()}
+  var name=tx(cv.querySelector('h1')),top=cv.querySelector('.top'),hp='';
+  hp+=pp(rn(name,{b:1,c:A,z:48}),{af:20});
+  var hl=top.querySelector('.hl');if(hl)hp+=pp(rn(tx(hl),{b:1,z:ZB+2}),{af:60});
+  [].forEach.call(top.querySelectorAll('.ci'),function(c){hp+=pp(rn(tx(c)),{af:10})});
+  var pb=$('photoBox');
+  if(pb&&!pb.hidden){
+   var im=await loadImg($('photo').src),W=280,H=360,cn=document.createElement('canvas');cn.width=W;cn.height=H;
+   var nw=im.naturalWidth||270,nh=im.naturalHeight||350,s=Math.max(W/nw,H/nh);
+   cn.getContext('2d').drawImage(im,(W-nw*s)/2,(H-nh*s)/2,nw*s,nh*s);
+   files.push({n:'word/media/image1.png',d:b64(cn.toDataURL('image/png'))});n++;
+   rels+='<Relationship Id="rId10" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>';
+   body+='<w:tbl><w:tblPr><w:tblW w:w="10318" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="8500"/><w:gridCol w:w="1818"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="8500" w:type="dxa"/></w:tcPr>'+hp+'</w:tc><w:tc><w:tcPr><w:tcW w:w="1818" w:type="dxa"/></w:tcPr>'+pp(pic('rId10',1,1008000,1296000),{jc:'right',af:0})+'</w:tc></w:tr></w:tbl>';
+  }else body+=hp;
+  body+=pp('',{bd:'<w:bottom w:val="single" w:sz="12" w:space="1" w:color="'+A+'"/>',af:60});
+  var sg=$('sigImg'),sgd=null;
+  if(sg&&!sg.hidden&&sg.getAttribute('src')){
+   var si=await loadImg(sg.src),hh=540000,ww=Math.round(hh*(si.naturalWidth||3)/(si.naturalHeight||1));if(ww>2160000){hh=Math.round(hh*2160000/ww);ww=2160000}
+   var c2=document.createElement('canvas');c2.width=si.naturalWidth;c2.height=si.naturalHeight;c2.getContext('2d').drawImage(si,0,0);
+   files.push({n:'word/media/image2.png',d:b64(c2.toDataURL('image/png'))});
+   rels+='<Relationship Id="rId11" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image2.png"/>';
+   sgd=pic('rId11',2,ww,hh);
+  }
+  function rowsX(e,tab){[].forEach.call(e.querySelectorAll('.r'),function(r){if(!ok(r))return;var sp=r.children;body+=pp(rn(tx(sp[0]),{b:1})+TAB+rn(tx(sp[1])),{tab:tab,ind:'<w:ind w:left="'+tab+'" w:hanging="'+tab+'"/>',af:20})})}
+  function blkX(e){
+   var t=e.querySelector('h3');if(t)body+=pp(rn(tx(t),{b:1,c:A,z:ZB+1}),{keep:1,bf:70,af:20});
+   var segs=[];[].forEach.call(e.querySelectorAll('.r'),function(r){if(ok(r))segs.push(rn(tx(r.children[0]),{b:1})+rn(' '+tx(r.children[1])))});
+   if(segs.length)body+=pp(segs.join(rn('   |   ')),{af:40});
+  }
+  var pages=[$('c1')];if($('p2')&&!$('p2').hidden)pages.push($('c2'));
+  pages.forEach(function(c,pi){ZB=zOf(pi?'c2':'c1');ZK=ZB/21;
+   var secs=[].filter.call(c.children,function(e){return e.classList.contains('sec')&&ok(e)}).sort(function(a,b){return (+a.style.order||0)-(+b.style.order||0)});
+   secs.forEach(function(s,si){
+    var h2=s.querySelector('h2'),first=pi>0&&si===0,dbl=ST==='serif';
+    body+=pp(rn(tx(h2),{b:1,c:A,z:ZB+5}),{keep:1,pb:first,bf:first?0:160,af:70,jc:ST==='mid'?'center':null,bd:'<w:bottom w:val="'+(dbl?'double':'single')+'" w:sz="'+(dbl?6:8)+'" w:space="1" w:color="'+A+'"/>'});
+    [].forEach.call(s.children,function(e){
+     if(e===h2||!ok(e))return;
+     if(e.tagName==='P')body+=pp(rn(tx(e)),{jc:'both',af:40});
+     else if(e.tagName==='UL')[].forEach.call(e.children,function(l){if(ok(l))body+=pp(rn('•')+TAB+rn(tx(l)),{ind:'<w:ind w:left="360" w:hanging="260"/>',af:20})});
+     else if(e.classList.contains('blk'))blkX(e);
+     else if(e.classList.contains('rr'))rowsX(e,2400);
+     else if(e.classList.contains('ci'))body+=pp(rn(tx(e)),{af:10});
+     else if(e.classList.contains('sigbox')){
+      body+=sgd?pp(sgd,{jc:'right',bf:200,af:0}):pp('',{bf:600,af:0});
+      body+=pp(rn(tx(e.querySelector('.sig'))),{bd:'<w:top w:val="single" w:sz="6" w:space="2" w:color="000000"/>',ind:'<w:ind w:left="6400"/>',jc:'center',af:0});
+     }
+    });
+   });
+  });
+  var NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',HD='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var doc=HD+'<w:document '+NS+' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="680" w:right="794" w:bottom="680" w:left="794" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  var all=[
+   {n:'[Content_Types].xml',d:enc.encode(HD+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>')},
+   {n:'_rels/.rels',d:enc.encode(HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
+   {n:'word/document.xml',d:enc.encode(doc)},
+   {n:'word/styles.xml',d:enc.encode(HD+'<w:styles '+NS+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>')},
+   {n:'word/_rels/document.xml.rels',d:enc.encode(HD+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+rels+'</Relationships>')}
+  ].concat(files);
+  var a=document.createElement('a');a.href=URL.createObjectURL(zip(all));a.download='CV - '+(name.replace(/[\\/:*?"<>|]/g,'')||'resume')+'.docx';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ }
+ $('bDocx').onclick=function(){
+  mark(null);say('Word ফাইল তৈরি হচ্ছে…');
+  makeDocx().then(function(){say('Word (.docx) ফাইল ডাউনলোড হয়েছে।')}).catch(function(e){alert('Word ফাইল তৈরি করা যায়নি: '+e.message)});
+ };
+ $('flat').onchange=function(){FL=this.checked?1:0;apply();persist()};
+ $('jd').oninput=function(){JD=this.value;persist();chip()};
+ $('sty').onchange=function(){ST=this.value;UCS=1;apply();persist()};
+ $('clr').oninput=function(){CLR=this.value;UCS=1;apply();persist()};
+ function ensure(k){
+  if(cv.querySelector('.sec[data-k="'+k+'"]'))return;
+  var t=document.createElement('div');t.innerHTML=$('tpl').innerHTML;
+  var s=t.querySelector('.sec[data-k="'+k+'"]');
+  if(s){$(s.dataset.pg==='2'?'c2':'c1').appendChild(s);prep()}
+ }
+ document.querySelectorAll('.opt').forEach(function(c){c.onchange=function(){var k=c.dataset.opt;OPT[k]=c.checked?1:0;if(c.checked)ensure(k);apply();persist()}});
+ apply();
+})();
+</script>
+</body>
+</html>
